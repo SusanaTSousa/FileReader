@@ -32,26 +32,26 @@ namespace FileReader.Services
                 if (stoppingToken.IsCancellationRequested)
                 {
                     _requestManager.CompleteRequest(requestId, new LineReaderResponse(string.Empty, CANCELEDREQUEST_ERROR_MSG));
-                    return;
                 }
-                var lineRead = string.Empty;
-                try 
+                else
                 {
-                    lineRead = _fileReaderAndIndexer.ReadLineAt(lineNumber) ?? string.Empty;
-                } 
-                catch (ArgumentOutOfRangeException) 
-                {
-                    var lineReaderResponse = new LineReaderResponse(string.Empty, FILETOOLARGE_ERROR_MSG);
-                    lineReaderResponse.ErrorCode = 413; 
-                    _requestManager.CompleteRequest(requestId, lineReaderResponse);
-                    return;
+                    var lineRead = string.Empty;
+                    try
+                    {
+                        lineRead = _fileReaderAndIndexer.ReadLineAt(lineNumber) ?? string.Empty;
+                        _requestManager.CompleteRequest(requestId, new LineReaderResponse(lineRead));
+                    }
+                    catch (ArgumentOutOfRangeException)
+                    {
+                        var lineReaderResponse = new LineReaderResponse(string.Empty, FILETOOLARGE_ERROR_MSG);
+                        lineReaderResponse.ErrorCode = 413;
+                        _requestManager.CompleteRequest(requestId, lineReaderResponse);
+                    }
+                    catch (Exception ex)
+                    {
+                        _requestManager.CompleteRequest(requestId, new LineReaderResponse(string.Empty, $"Error reading line {lineNumber}: {ex.Message}"));
+                    }
                 }
-                catch (Exception ex) 
-                {
-                    _requestManager.CompleteRequest(requestId, new LineReaderResponse(string.Empty, $"Error reading line {lineNumber}: {ex.Message}"));
-                    return;
-                }
-                _requestManager.CompleteRequest(requestId, new LineReaderResponse(lineRead));
             }
         }
 

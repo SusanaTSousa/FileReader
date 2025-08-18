@@ -24,7 +24,7 @@
     Due to development hardware limitations and free open source 3rd party tool limits, I was only able to test the system for up to 20GB file and 100 simultanious users.
     In order to put a little extra preassure on the system, I opted to add an extra parameter to the requested service to switch cache off and to better evaluate the internal process.
     Using ramp up tests up to 100 simultaneous users, the system responded with an average of 1ms for small files and caching to 3ms for 20GB files and no caching, with I believe to be a good performance as a whole.
-    These tests reports are available in this solution 's repository under the `PerformanceReports` folder.
+    These tests reports are available under the `PerformanceReports` folder.
     Tests were made on a Windows 11 machine with a 12th Gen i9-12900H Intel processor, 32GB RAM and SSD storage.
 
 ## What documentation, websites, papers, etc did you consult in doing this assignment?
