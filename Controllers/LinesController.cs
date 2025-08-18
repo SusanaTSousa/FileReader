@@ -24,8 +24,9 @@ namespace FileReader.Controllers
         }
 
         [HttpGet("{line}")]
-        public async Task<IActionResult> Get(int line, CancellationToken cancellationToken)
+        public async Task<IActionResult> Get(int line, CancellationToken cancellationToken, bool useCache = true)
         {
+            
             if (line <= 0)
             {
                 return BadRequest("Line must be a positive number.");
@@ -33,8 +34,9 @@ namespace FileReader.Controllers
 
             // use caching for frequently asked for file lines
             var cacheKey = $"LineAt{line}";
+            LineReaderResponse? lineReaderResponse = null;
 
-            if (!_memoryCache.TryGetValue(cacheKey, out LineReaderResponse? lineReaderResponse))
+            if (!useCache || !_memoryCache.TryGetValue(cacheKey, out lineReaderResponse))
             {
                 var requestId = _requestManager.CreateRequest();
                 if (requestId == null)
@@ -45,8 +47,11 @@ namespace FileReader.Controllers
                 lineReaderResponse = await _requestManager.WaitForResponseAsync(requestId, cancellationToken);
 
                 // If a certain line gets requested frequently, cache gets extended.
-                var cacheEntryOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(TimeSpan.FromMinutes(1));
-                _memoryCache.Set(cacheKey, lineReaderResponse, cacheEntryOptions);
+                if (useCache)
+                {
+                    var cacheEntryOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(TimeSpan.FromMinutes(1));
+                    _memoryCache.Set(cacheKey, lineReaderResponse, cacheEntryOptions);
+                }
             }
             if (lineReaderResponse == null)
             {
